@@ -70,6 +70,7 @@ int	take_dongles(t_coder *coder)
 	coder->right_dongle->in_use = 1;
 	pthread_mutex_unlock(&table->table_lock);
 	print_status(coder->table, TAKEN_DONGLE, coder->id);
+	print_status(coder->table, TAKEN_DONGLE, coder->id);
 	return (0);
 }
 

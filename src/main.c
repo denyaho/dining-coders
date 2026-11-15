@@ -39,6 +39,13 @@ int	main(int argc, char	**argv)
 	if (run_simulation(&table))
 	{
 		write(2, "Simulation ended\n", strlen("Simulation ended\n"));
+		if (table.dongles != NULL)
+			free(table.dongles);
+		if (table.coders != NULL)
+		{
+			destroy_coders(&table, table.thread_create_count);
+			free(table.coders);
+		}
 		clean_table(&table);
 		return (1);
 	}

@@ -55,7 +55,7 @@ int	init_coders(t_table *table)
 	{
 		if (init_one_coder(table, index) != 0)
 		{
-			destroy_coders(table, index);
+			free(table->coders);
 			return (1);
 		}
 		index++;

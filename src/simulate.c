@@ -25,11 +25,8 @@ static void join_created_coders(t_table *table, int n_created)
 	}
 }
 
-int	run_simulation(t_table *table)
+static int init_run(t_table *table)
 {
-	int			index;
-	pthread_t	monitor_thread;
-
 	if (init_dongles(table) != 0)
 		return (1);
 	if (init_coders(table) != 0)
@@ -37,6 +34,16 @@ int	run_simulation(t_table *table)
 		free(table->dongles);
 		return (1);
 	}
+	return (0);
+}
+
+int	run_simulation(t_table *table)
+{
+	int			index;
+	pthread_t	monitor_thread;
+
+	if (init_run(table) != 0)
+		return (1);
 	index = 0;
 	while (index < table->n_coders)
 	{
@@ -56,12 +63,6 @@ int	run_simulation(t_table *table)
 			return (1);
 		}
 	pthread_join(monitor_thread, NULL);
-	index = 0;
-	while (index < table->n_coders)
-	{
-		if (pthread_join(table->coders[index].thread, NULL))
-            return (0);
-		index++;
-	}	
+	join_created_coders(table, table->n_coders);
 	return (0);
 }

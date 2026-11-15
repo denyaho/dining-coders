@@ -55,10 +55,8 @@ void	*monitor_routine(void *arg)
 	t_coder			*coder;
 	int 			index;
 
-	
 	table = (t_table *)arg;
 	coder = table->coders;
-	index = 0;
 	while (1)
 	{
 		index = 0;

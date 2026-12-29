@@ -12,7 +12,7 @@
 
 #include "codexion.h"
 
-static int is_valid_number(char str[])
+static int check_number(char str[])
 {
     unsigned int i;
 
@@ -57,16 +57,26 @@ static int parse_scheduler(char str[], t_scheduler *scheduler) {
     return 0;
 }
 
+static int check_arg(char *str)
+{
+    long num;
+
+    if (check_number(str) != 0) {
+        return (1);
+    }
+    num = ft_strtol(str);
+    if (num >= 0 && num <= INT_MAX)
+        return (0);
+    return (1);
+}
+
 int parse_arg(int argc, char** argv, t_table *table)
 {
     int i;
 
     i = 1;
     while (i < argc - 1) {
-        if (is_valid_number(argv[i]) != 0) {
-            return 1;
-        }
-        if (ft_strtol(argv[i]) == -1) {
+        if (check_arg(argv[i]) != 0) {
             return 1;
         }
         i++;
@@ -78,6 +88,8 @@ int parse_arg(int argc, char** argv, t_table *table)
     table->time_to_refactor = ft_strtol(argv[5]);
     table->n_compiles_required = ft_strtol(argv[6]);
     table->dongle_cooldown = ft_strtol(argv[7]);
+    if (table->n_coders == 0)
+        return 1;
     if (parse_scheduler(argv[8], &table->scheduler) != 0){
         return 1;
     }

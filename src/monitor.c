@@ -65,7 +65,6 @@ void	*monitor_routine(void *arg)
 			if (check_burnout(&coder[index]))
 			{
 				print_status(table, BURNED_OUT, coder[index].id);
-				set_stopped(table);
 				return NULL;
 			}
 			index++;

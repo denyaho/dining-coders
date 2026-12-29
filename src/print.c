@@ -15,6 +15,11 @@
 void print_status(t_table *table, t_print_status status, int coder_id)
 {
     pthread_mutex_lock(&table->print_lock);
+    if (is_stopped(table))
+    {
+        pthread_mutex_unlock(&table->print_lock);
+        return;
+    }
     if (status == TAKEN_DONGLE){
         printf("%lld %d has taken a dongle\n", get_process_time(table), coder_id + 1);
     } else if (status == COMPILING){
@@ -24,7 +29,8 @@ void print_status(t_table *table, t_print_status status, int coder_id)
     } else if (status == REFACTORING){
         printf("%lld %d is refactoring\n", get_process_time(table), coder_id + 1);
     } else if (status == BURNED_OUT){
-        printf("%lld %d has burned out\n", get_process_time(table), coder_id + 1);
+        printf("%lld %d burned out\n", get_process_time(table), coder_id + 1);
+        set_stopped(table);
     }
 	pthread_mutex_unlock(&table->print_lock);
 }

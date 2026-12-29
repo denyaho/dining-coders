@@ -48,9 +48,9 @@ int	main(int argc, char	**argv)
 	t_table	table;
 	set_start_time(&table);
 	if (argc != 9)
-		return (2, get_error_message(0), strlen(get_error_message(0)), 1);
+		return (write(2, get_error_message(0), strlen(get_error_message(0))), 1);
 	if (parse_arg(argc, argv, &table) != 0)
-		return (2, get_error_message(1), strlen(get_error_message(1)), 1);
+		return (write(2, get_error_message(1), strlen(get_error_message(1))), 1);
 	if (run_simulation(&table))
 	{
 		write(2, get_error_message(SIMULATION_END), strlen(get_error_message(SIMULATION_END)));

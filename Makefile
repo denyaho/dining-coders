@@ -1,6 +1,6 @@
 NAME = codexion
 
-CC = gcc
+CC = cc
 CFLAGS = -Wall -Wextra -Werror -pthread
 
 INCLUDES = -I includes

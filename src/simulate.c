@@ -30,10 +30,7 @@ static int init_run(t_table *table)
 	if (init_dongles(table) != 0)
 		return (1);
 	if (init_coders(table) != 0)
-	{
-		free(table->dongles);
 		return (1);
-	}
 	return (0);
 }
 
@@ -56,6 +53,7 @@ int	run_simulation(t_table *table)
 			}
 		index++;
 	}
+	table->thread_create_count = table->n_coders;
 	if (pthread_create(&monitor_thread, NULL,
 		monitor_routine, table) != 0)
 		{

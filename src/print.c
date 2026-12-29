@@ -22,6 +22,7 @@ void print_status(t_table *table, t_print_status status, int coder_id)
     }
     if (status == TAKEN_DONGLE){
         printf("%lld %d has taken a dongle\n", get_process_time(table), coder_id + 1);
+        printf("%lld %d has taken a dongle\n", get_process_time(table), coder_id + 1);
     } else if (status == COMPILING){
         printf("%lld %d is compiling\n", get_process_time(table), coder_id + 1);
     } else if (status == DEBUGGING){

@@ -17,6 +17,7 @@ int init_table(t_table *table) {
     table->next_seq = 0;
     table->thread_create_count = 0;
     table->wait_heap = heap_create(table->n_coders);
+    table->dongles = NULL;
     if (table->wait_heap == NULL)
         return 1;
     if (pthread_mutex_init(&table->table_lock, NULL) != 0) {

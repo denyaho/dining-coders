@@ -12,11 +12,6 @@
 
 #include "codexion.h"
 
-bool	dongles_in_use(t_coder *coder)
-{
-	return (coder->left_dongle->in_use || coder->right_dongle->in_use);
-}
-
 bool	dongles_cooled_down(t_coder *coder)
 {
 	t_table	*table;
@@ -40,6 +35,24 @@ void	signal_neighbours(t_table *table, int id)
 		pthread_cond_signal(&table->coders[id + 1].cond);
 }
 
+static int wait_for_dongles(t_coder *coder)
+{
+	t_table	*table;
+
+	while (!has_priority(coder) || !dongles_cooled_down(coder)
+		|| (coder->left_dongle->in_use || coder->right_dongle->in_use))
+	{
+		table = coder->table;
+		if (is_stopped(table))
+			break ;
+		if (!dongles_cooled_down(coder))
+			pthread_cond_timedwait(&coder->cond, &table->table_lock,
+				get_dongles_ready_time(&ts, coder));
+		else
+			pthread_cond_wait(&coder->cond, &table->table_lock);
+	}
+}
+
 int	take_dongles(t_coder *coder)
 {
 	t_table	*table;
@@ -49,17 +62,7 @@ int	take_dongles(t_coder *coder)
 	clock_gettime(CLOCK_REALTIME, &ts);
 	pthread_mutex_lock(&table->table_lock);
 	enqueue_request(coder);
-	while (!has_priority(coder) || !dongles_cooled_down(coder)
-		|| dongles_in_use(coder))
-	{
-		if (is_stopped(table))
-			break ;
-		if (!dongles_cooled_down(coder))
-			pthread_cond_timedwait(&coder->cond, &table->table_lock,
-				get_dongles_ready_time(&ts, coder));
-		else
-			pthread_cond_wait(&coder->cond, &table->table_lock);
-	}
+	wait_for_dongles(coder);
 	heap_delete_at(table->wait_heap, heap_find(table->wait_heap, coder));
 	if (is_stopped(table))
 	{
@@ -80,7 +83,6 @@ int	release_dongles(t_coder *coder)
 	int			id;
 
 	id = coder->id;
-
 	table = coder->table;
 	pthread_mutex_lock(&table->table_lock);
 	coder->left_dongle->in_use = 0;

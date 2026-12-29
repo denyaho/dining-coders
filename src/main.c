@@ -12,6 +12,26 @@
 
 #include "codexion.h"
 
+
+typedef enum {
+	ARG_ERR,
+	PARSE_ERR,
+	SIMULATION_END
+} t_err;
+
+const char *get_error_message(t_err err)
+{
+	static const char *const messages[] ={
+		[ARG_ERR] = "Insufficient number of arguments\n",
+		[PARSE_ERR] = "Invalid arguments included\n",
+		[SIMULATION_END] = "Simulation ended\n"
+	};
+
+	if (err < 0 || err >= SIMULATION_END + 1)
+		return ("Unknown error\n");
+	return (messages[err]);
+}
+
 char ARG_ERR_MESSAGE[] = "Insufficient number of aruguments\n";
 char PARSE_ERR_MESSAGE[] = "Invalid arguments included\n";
 char SIMULATION_END_MESSAGE[] = "Simulation ended\n";
@@ -28,18 +48,12 @@ int	main(int argc, char	**argv)
 	t_table	table;
 	set_start_time(&table);
 	if (argc != 9)
-	{
-		write(2, ARG_ERR_MESSAGE, strlen(ARG_ERR_MESSAGE));
-		return (1);
-	}
+		return (2, get_error_message(0), strlen(get_error_message(0)), 1);
 	if (parse_arg(argc, argv, &table) != 0)
-	{
-		write(2, PARSE_ERR_MESSAGE, strlen(PARSE_ERR_MESSAGE));
-		return (1);
-	}
+		return (2, get_error_message(1), strlen(get_error_message(1)), 1);
 	if (run_simulation(&table))
 	{
-		write(2, SIMULATION_END_MESSAGE, strlen(SIMULATION_END_MESSAGE));
+		write(2, get_error_message(SIMULATION_END), strlen(get_error_message(SIMULATION_END)));
 		if (table.dongles != NULL)
 			free(table.dongles);
 		if (table.coders != NULL)
@@ -54,6 +68,5 @@ int	main(int argc, char	**argv)
 	destroy_coders(&table, table.thread_create_count);
 	free(table.coders);
 	free(table.dongles);
-
-    return 0;
+    return (0);
 }

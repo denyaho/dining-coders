@@ -16,6 +16,7 @@ int init_table(t_table *table) {
     table->stopped = 0;
     table->next_seq = 0;
     table->thread_create_count = 0;
+    table->coder_init_count = 0;
     table->wait_heap = heap_create(table->n_coders);
     table->dongles = NULL;
     table->coders = NULL;

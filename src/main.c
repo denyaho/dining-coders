@@ -32,13 +32,10 @@ const char *get_error_message(t_err err)
 	return (messages[err]);
 }
 
-char ARG_ERR_MESSAGE[] = "Insufficient number of aruguments\n";
-char PARSE_ERR_MESSAGE[] = "Invalid arguments included\n";
-char SIMULATION_END_MESSAGE[] = "Simulation ended\n";
-
 static void set_start_time(t_table *table)
 {
 	long start_time;
+
 	start_time = get_current_time();
 	table->start_time = start_time;
 }
@@ -54,19 +51,9 @@ int	main(int argc, char	**argv)
 	if (run_simulation(&table))
 	{
 		write(2, get_error_message(SIMULATION_END), strlen(get_error_message(SIMULATION_END)));
-		if (table.dongles != NULL)
-			free(table.dongles);
-		if (table.coders != NULL)
-		{
-			destroy_coders(&table, table.thread_create_count);
-			free(table.coders);
-		}
-		clean_table(&table);
+		free_resources(&table);
 		return (1);
 	}
-	clean_table(&table);
-	destroy_coders(&table, table.thread_create_count);
-	free(table.coders);
-	free(table.dongles);
+	free_resources(&table);
     return (0);
 }

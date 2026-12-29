@@ -89,6 +89,7 @@ typedef struct s_table
 	int				next_seq;
 	long			start_time;
 	int				thread_create_count;
+	int				coder_init_count;
 
 	t_heap			*wait_heap;
 	pthread_mutex_t table_lock;
@@ -109,9 +110,9 @@ int				init_dongles(t_table *table);
 int				init_coders(t_table *table);
 
 /* clean.c */
-void			free_dongles(t_table *table);
 void			destroy_coders(t_table *table, int count);
 void			clean_table(t_table *table);
+void			free_resources(t_table *table);
 
 /* simulate.c / coder_routine.c / monitor.c */
 int				run_simulation(t_table *table);

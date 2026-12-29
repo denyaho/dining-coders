@@ -38,6 +38,7 @@ static int	init_one_coder(t_table *table, int i)
 	}
 	coder->table = table;
 	assign_dongles(table, i);
+	table->coder_init_count++;
 	return (0);
 }
 
@@ -54,10 +55,7 @@ int	init_coders(t_table *table)
 	while (index < table->n_coders)
 	{
 		if (init_one_coder(table, index) != 0)
-		{
-			free(table->coders);
 			return (1);
-		}
 		index++;
 	}
 	return (0);

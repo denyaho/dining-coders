@@ -12,12 +12,6 @@
 
 #include "codexion.h"
 
-void	free_dongles(t_table *table)
-{
-	if (table->dongles)
-		free(table->dongles);
-}
-
 void	destroy_coders(t_table *table, int count)
 {
 	int	index;
@@ -40,4 +34,12 @@ void	clean_table(t_table *table)
 		pthread_mutex_destroy(&table->print_lock);
 		heap_free(table->wait_heap);
 	}
+}
+
+void free_resources(t_table *table)
+{
+	destroy_coders(table, table->coder_init_count);
+	free(table->coders);
+	free(table->dongles);
+	clean_table(table);
 }

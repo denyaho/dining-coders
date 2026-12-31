@@ -35,14 +35,15 @@ void	signal_neighbours(t_table *table, int id)
 		pthread_cond_signal(&table->coders[id + 1].cond);
 }
 
-static int wait_for_dongles(t_coder *coder)
+static void wait_for_dongles(t_coder *coder)
 {
 	t_table	*table;
+	struct timespec ts;
 
+	table = coder->table;
 	while (!has_priority(coder) || !dongles_cooled_down(coder)
 		|| (coder->left_dongle->in_use || coder->right_dongle->in_use))
 	{
-		table = coder->table;
 		if (is_stopped(table))
 			break ;
 		if (!dongles_cooled_down(coder))
@@ -51,15 +52,14 @@ static int wait_for_dongles(t_coder *coder)
 		else
 			pthread_cond_wait(&coder->cond, &table->table_lock);
 	}
+
 }
 
 int	take_dongles(t_coder *coder)
 {
 	t_table	*table;
-	struct		timespec ts;
 
 	table = coder->table;
-	clock_gettime(CLOCK_REALTIME, &ts);
 	pthread_mutex_lock(&table->table_lock);
 	enqueue_request(coder);
 	wait_for_dongles(coder);

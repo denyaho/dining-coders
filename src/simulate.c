@@ -56,12 +56,10 @@ static int thread_coders(t_table *table)
 
 int	run_simulation(t_table *table)
 {
-	int			index;
 	pthread_t	monitor_thread;
 
 	if (init_run(table) != 0)
 		return (1);
-	index = 0;
 	if (thread_coders(table) != 0)
 		return (1);
 	if (pthread_create(&monitor_thread, NULL,

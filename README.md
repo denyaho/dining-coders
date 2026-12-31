@@ -168,3 +168,42 @@ for the core logic:
 All code was written, reviewed, and tested by the author, who can explain every part.
 
 
+### Error code of pthread_*
+
+- pthread_mutex_lockの返り値
+
+正常終了時に0を返す。
+EAGAIN: mutexの再起的なロックが最大数を超えるため、mutexを獲得できない。
+EDEADLK: 現在のスレッドがすでにそのmutexを獲得しています。
+        
+mutex が PTHREAD_MUTEX_ROBUST_NP の堅牢度属性で初期化された場合、pthread_mutex_lock() は次のいずれかの値を返す可能性があります。
+
+EOWNERDEAD: このmutexの前の所有者がmutexを保持している間に終了した。
+現在このmutexは呼び出し元によって所有されている。
+
+
+ENOTRECOVERABLE:　獲得しようとしているmutexは、このmutexの前の所要者によって回復不能のままにされた状態を保護していました。
+mutexは獲得されなかった。
+
+ENOMEM: 同時に保持されるmutexの上限数を超えている。
+
+- pthread_mutex_unlock
+
+  EPERM: 現在のスレッドはmutexを所有していない際にエラーとなる
+
+- pthread_cond_wait
+
+  pthread_cond_wait()が戻る時は、たとえエラーを戻した時でも、常にmutexは呼び出しスレッドがロックし保持している状態にある。
+
+  pthread_cond_wait は指定の条件変数にシグナルが送られてくるまでブロック状態になる。pthread_cond_waitは原子的操作により、対応するmutexロックを解除してからブロック状態に入り、ブロック状態から戻る前にもう一度原子的操作によりロックを獲得する。
+
+  EINVAL: 
+  1. 未初期化・破棄済みの変数を渡した
+	• pthread_cond_init() や pthread_mutex_init() で初期化されていない（または静的初期化マクロ PTHREAD_COND_INITIALIZER 等を使っていない）変数を渡した。
+	• すでに pthread_cond_destroy() や pthread_mutex_destroy() で破棄された後の変数を渡した。
+	• NULL や不正なメモリアドレスを指すポインタを渡した。
+  2. 1つの条件変数に対して、異なるmutexを同時に使った
+	• あるスレッドが pthread_cond_wait(&cv, &mp1) で待機している最中に、別のスレッドが同じ cv を使って pthread_cond_wait(&cv, &mp2) のように別のmutexを指定して待機しようとした場合。
+  3. 呼び出しスレッドがmutexをロックしていない（実装依存）
+	• pthread_cond_wait(&cv, &mp) を呼ぶ直前に、そのスレッド自身が pthread_mutex_lock(&mp) でロックを取得していなかった場合（Solarisや一部のUNIX系OSでは、これを EINVAL または EPERM として検出することがあります）。
+
